@@ -1,4 +1,4 @@
-# Case Store (Python/Flask) — Projeto de Banco de Dados, 3ª avaliação
+# Case Store (Python/Flask) — Projeto de Banco de Dados
 
 | Banco | Uso |
 |---|---|
