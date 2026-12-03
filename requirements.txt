@@ -3,3 +3,6 @@ python-dotenv>=1.0
 pymongo[srv]>=4.8
 redis>=5.0
 supabase>=2.7
+google-genai>=1.0
+psycopg[binary]>=3.2
+pgvector>=0.3

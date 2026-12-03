@@ -1,0 +1,36 @@
+{
+  "name": "Case Store - Reindexar busca semantica",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Executar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, -120]
+    },
+    {
+      "parameters": { "rule": { "interval": [ { "field": "hours", "hoursInterval": 1 } ] } },
+      "name": "A cada hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5000/api/reindexar",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "X-API-Token", "value": "COLE_AQUI_O_VALOR_DE_N8N_TOKEN" } ] }
+      },
+      "name": "Reindexar produtos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 0]
+    }
+  ],
+  "connections": {
+    "Executar manualmente": { "main": [ [ { "node": "Reindexar produtos", "type": "main", "index": 0 } ] ] },
+    "A cada hora": { "main": [ [ { "node": "Reindexar produtos", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

@@ -8,6 +8,8 @@
 <label>Categoria<input name="categoria"></label>
 {% for c, m in get_flashed_messages(with_categories=true) %}<p class="{{ c }}">{{ m }}</p>{% endfor %}
 <button>Cadastrar produto</button></form>
+<h2>Busca semântica</h2>
+<form method="post" action="{{ url_for('admin_reindexar') }}"><p class="mut">Gera de novo os embeddings de todos os produtos e atualiza o banco vetorial.</p><button class="sec">Reindexar produtos</button></form>
 <h2>Produtos cadastrados ({{ lista|length }})</h2>
 {% for p in lista %}<div class="row"><span>{{ p.nome }} <span class="mut">R$ {{ '%.2f'|format(p.preco) }}</span></span>
 <form method="post" action="{{ url_for('excluir', pid=p._id) }}"><button class="sec">Excluir</button></form></div>{% endfor %}

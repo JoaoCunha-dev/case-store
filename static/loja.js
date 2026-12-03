@@ -47,7 +47,7 @@ document.addEventListener("click", async e => {
   if (t.id === "x") $("#modal").hidden = true;
 });
 $("#modal").addEventListener("click", e => { if (e.target.id === "modal") e.target.hidden = true; });
-$("#abrir").onclick = () => $("#side").hidden = false;
+$("#abrir").onclick = () => { $("#chat").hidden = true; $("#side").hidden = false; };
 $("#fechar").onclick = () => $("#side").hidden = true;
 $("#comprar").onclick = () => {
   const itens = Object.values(carrinho);
@@ -55,4 +55,33 @@ $("#comprar").onclick = () => {
   const msg = `Olá, gostaria de pedir: ${itens.map(i => `${i.q}x ${i.p.nome}`).join(", ")}. Total: ${brl(total)}`;
   window.open(`https://wa.me/${window.WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
 };
+// Assistente de compras (RAG): envia a pergunta e mostra a resposta + os produtos recuperados do banco vetorial
+const msgs = $("#msgs");
+const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+function addMsg(cls, html) {
+  const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
+}
+const contexto = ps => ps.length ? `<div class="ctx"><span class="mut">Produtos recuperados do banco vetorial:</span>${ps.map(p =>
+  `<div class="row"><span>${esc(p.nome)}<br><span class="mut">${brl(p.preco)}, similaridade ${Math.round(p.similaridade * 100)}%</span></span>
+<button class="sec" data-ver="${p._id}">Detalhes</button></div>`).join("")}</div>` : "";
+
+$("#chat-form").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("#pergunta").value.trim(); if (!q) return;
+  $("#pergunta").value = ""; addMsg("eu", esc(q));
+  const espera = addMsg("bot", "Buscando produtos…"); $("#enviar").disabled = true;
+  try {
+    const res = await fetch("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({pergunta: q})});
+    const j = await res.json();
+    if (!res.ok) throw new Error(j.erro);
+    registrar(j.produtos);
+    espera.innerHTML = fmt(j.resposta) + contexto(j.produtos);
+  } catch (err) {
+    espera.innerHTML = `<span class="err">${esc(err.message || "Não foi possível consultar o assistente.")}</span>`;
+  } finally { $("#enviar").disabled = false; msgs.scrollTop = msgs.scrollHeight; }
+};
+$("#abrir-chat").onclick = () => { $("#side").hidden = true; $("#chat").hidden = false; $("#pergunta").focus(); };
+$("#fechar-chat").onclick = () => $("#chat").hidden = true;
+
 renderCarrinho(); carregar(); carregarRecentes();

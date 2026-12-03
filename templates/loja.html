@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block body %}
 <header><h1>{{ loja_nome }}</h1><span style="display:flex;gap:8px">
-<a class="btn sec" href="{{ url_for('login') }}">Área do admin</a><button id="abrir">Carrinho (<span id="qtd">0</span>)</button></span></header>
+<a class="btn sec" href="{{ url_for('login') }}">Área do admin</a><button class="sec" id="abrir-chat">Assistente de compras</button><button id="abrir">Carrinho (<span id="qtd">0</span>)</button></span></header>
 <main>
 <section id="sec-rec" hidden><h2>Vistos recentemente</h2><div class="grid" id="recentes"></div></section>
 <h2>Catálogo</h2><p class="mut" id="status">Carregando produtos…</p><div class="grid" id="catalogo"></div>
@@ -9,5 +9,11 @@
 <aside class="side" id="side" hidden>
 <div class="row" style="border:0"><h2 style="margin:0">Seu carrinho</h2><button class="sec" id="fechar">Fechar</button></div>
 <div id="itens"></div><h2>Total: <span id="total">R$ 0,00</span></h2><button id="comprar" disabled>Comprar pelo WhatsApp</button></aside>
+<aside class="side" id="chat" hidden aria-label="Assistente de compras">
+<div class="row" style="border:0"><h2 style="margin:0">Assistente de compras</h2><button class="sec" id="fechar-chat">Fechar</button></div>
+<p class="mut">Descreva o que você procura. Exemplo: capa resistente para iPhone 15, fina e transparente.</p>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="chat-form" id="chat-form"><input id="pergunta" maxlength="300" placeholder="O que você procura?" autocomplete="off" required><button id="enviar">Perguntar</button></form>
+</aside>
 <script>window.WHATSAPP="{{ whatsapp }}";</script><script src="{{ url_for('static', filename='loja.js') }}"></script>
 {% endblock %}
